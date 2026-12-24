@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+from datetime import timedelta
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -39,9 +40,11 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # Third-party
     "rest_framework",
+    "rest_framework_simplejwt",   # <-- ADDED: JWT auth backend
     "corsheaders",
     # Local
     "tasks",
+    "users",
 ]
 
 MIDDLEWARE = [
@@ -133,20 +136,33 @@ MAILERS = {
 }
 
 
+# CORS — allow the React dev server to hit this API
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",   # Vite default
     "http://localhost:3000",   # CRA default
 ]
 
 
+# Custom user model — email is the login identifier
+AUTH_USER_MODEL = "users.User"
+
+
+# Django REST Framework — JWT auth, everything protected by default
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",
-        "rest_framework.authentication.BasicAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
-        "rest_framework.permissions.AllowAny",
+        "rest_framework.permissions.IsAuthenticated",
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+}
+
+
+# SimpleJWT — token lifetimes
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
